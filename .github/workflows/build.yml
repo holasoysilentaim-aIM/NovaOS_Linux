@@ -8,11 +8,14 @@ jobs:
       - name: Build ISO
         run: |
           sudo apt update
-          sudo apt install -y live-build
-          mkdir build && cd build
-          lb config --distribution bookworm --iso-volume "NovaOS_Linux"
+          sudo apt install -y live-build debootstrap squashfs-tools xorriso
+          mkdir -p build && cd build
+          lb config --mode debian --distribution bookworm --binary-images iso-hybrid --iso-volume "NovaOS_Linux" --debian-installer live --archive-areas "main contrib non-free non-free-firmware"
+          echo "task-xfce-desktop firefox-esr" > config/package-lists/nova.list.chroot
           sudo lb build
-      - uses: actions/upload-artifact@v4
+          ls -lh
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
         with:
           name: NovaOS_Linux-ISO
-          path: build/*.iso
+          path: build/live-image-amd64.hybrid.iso
